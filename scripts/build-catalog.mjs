@@ -8,10 +8,10 @@ const TMDB_KEY = process.env.TMDB_KEY, TURBOTV_KEY = process.env.TURBOTV_KEY;
 if (!TMDB_KEY || !TURBOTV_KEY) { console.error('Faltam os segredos TMDB_KEY e/ou TURBOTV_KEY.'); process.exit(1); }
 
 // Endereço da API pública do TurboTV (https://turbotv.app/vods/docs.html)
-const TURBOTV_URL = process.env.TURBOTV_URL || 'https://api.turbotv.app/public/vods/bypass';
+const TURBOTV_URL = process.env.TURBOTV_URL || 'https://turbotv.app/vods/api.php';
 const OUT = 'data/catalog.json';
-const MAX_CHECKS = +process.env.MAX_CHECKS || 700;   // consultas ao TurboTV por execução
-const GAP_MS = +process.env.GAP_MS || 1200;          // intervalo entre consultas
+const MAX_CHECKS = +process.env.MAX_CHECKS || 1500;   // consultas ao TurboTV por execução
+const GAP_MS = +process.env.GAP_MS || 300;           // limite TurboTV: 60 req/10s e 600/min
 const RECHECK_YES = 14, RECHECK_NO = 5;              // dias até verificar de novo
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -41,8 +41,17 @@ function findVod(x, depth = 0) {
   for (const v of Object.values(x)) { const f = findVod(v, depth + 1); if (f) return f; }
   return null;
 }
+// A API recebe só o ID do TMDB, que pode repetir entre filme e série: confere título ou ano.
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function sameTitle(vod, item) {
+  if (!vod.title && !vod.year) return true;
+  const y = +String(item.date || '').slice(0, 4), vy = +String(vod.year || '').slice(0, 4);
+  if (y && vy && Math.abs(y - vy) <= 1) return true;
+  const a = norm(vod.title), names = [item.title, item.original].map(norm).filter(Boolean);
+  return !!a && names.some(n => n.includes(a) || a.includes(n));
+}
 async function turbotv(item) {
-  const p = new URLSearchParams({ action: 'vod_search', tmdb: String(item.id), type: item.media_type });
+  const p = new URLSearchParams({ action: 'vod_search', tmdb: String(item.id) });
   for (let i = 0; i < 3; i++) {
     const r = await fetch(`${TURBOTV_URL}?${p}`, { headers: { 'X-Bypass-Key': TURBOTV_KEY, accept: 'application/json' } });
     if (r.status === 429) {
@@ -53,8 +62,8 @@ async function turbotv(item) {
     if (r.status === 404) { const j = await r.json().catch(() => ({})); if (j.error === 'unknown_action') throw new Error('TurboTV: ação desconhecida'); return false; }
     if (r.status === 400) return false;
     if (r.status >= 500) { await sleep(5000); continue; }
-    const j = await r.json().catch(() => null);
-    return !!findVod(j);
+    const vod = findVod(await r.json().catch(() => null));
+    return !!vod && sameTitle(vod, item);
   }
   return null; // indefinido: tenta de novo na próxima execução
 }
