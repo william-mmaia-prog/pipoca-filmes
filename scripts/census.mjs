@@ -10,14 +10,16 @@ if (!TMDB_KEY || !TURBOTV_KEY) { console.error('Faltam TMDB_KEY / TURBOTV_KEY');
 const TURBOTV_URL = 'https://turbotv.app/vods/api.php';
 const PAGES = +process.env.PAGES || 500;          // 500 páginas x 20 = 10.000 por tipo (máximo do TMDB)
 const TAIL_SAMPLE = +process.env.TAIL_SAMPLE || 1500; // amostra por tipo fora do top
-const GAP = 125;                                   // ~480 consultas/min (limite TurboTV: 600/min e 60/10s)
+let GAP = 210;                                     // ~47 consultas a cada 10 s (limite TurboTV: 60 a cada 10 s)
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function tmdb(path, params = {}) {
   const bearer = TMDB_KEY.length > 60, p = new URLSearchParams({ language: 'pt-BR', ...params });
   if (!bearer) p.set('api_key', TMDB_KEY);
   for (let i = 0; i < 5; i++) {
-    const r = await fetch(`https://api.themoviedb.org/3${path}?${p}`, { headers: bearer ? { Authorization: `Bearer ${TMDB_KEY}` } : {} });
+    let r;
+    try { r = await fetch(`https://api.themoviedb.org/3${path}?${p}`, { headers: bearer ? { Authorization: `Bearer ${TMDB_KEY}` } : {}, signal: AbortSignal.timeout(20000) }); }
+    catch { await sleep(2000 * (i + 1)); continue; }
     if (r.status === 429 || r.status >= 500) { await sleep(1500 * (i + 1)); continue; }
     if (!r.ok) throw new Error(`TMDB ${path} ${r.status}`);
     return r.json();
@@ -41,10 +43,12 @@ function same(vod, it) {
 }
 let next = 0, calls = 0;
 async function inTurbo(it) {
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     const now = Date.now(); if (next > now) await sleep(next - now); next = Math.max(now, next) + GAP; calls++;
-    const r = await fetch(`${TURBOTV_URL}?action=vod_search&tmdb=${it.id}`, { headers: { 'X-Bypass-Key': TURBOTV_KEY, accept: 'application/json' } });
-    if (r.status === 429) { const w = +(r.headers.get('retry-after') || 60); console.log(`429: aguardando ${w}s`); await sleep(w * 1000 + 1000); continue; }
+    let r;
+    try { r = await fetch(`${TURBOTV_URL}?action=vod_search&tmdb=${it.id}`, { headers: { 'X-Bypass-Key': TURBOTV_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); }
+    catch { await sleep(5000); continue; }
+    if (r.status === 429) { const w = +(r.headers.get('retry-after') || 60); GAP = Math.min(400, GAP + 40); console.log(`429: aguardando ${w + 20}s (intervalo agora ${GAP}ms)`); await sleep((w + 20) * 1000); next = Date.now() + GAP; continue; }
     if (r.status === 403) throw new Error('Chave TurboTV recusada');
     if (r.status >= 500) { await sleep(3000); continue; }
     if (!r.ok) return false;
@@ -124,6 +128,7 @@ async function main() {
       total_estimate: exact + Math.round(p * tailSize), total_low: exact + Math.round(lo * tailSize), total_high: exact + Math.round(hi * tailSize),
       items: yesItems
     };
+    await fs.mkdir('data', { recursive: true }); await fs.writeFile('data/census.json', JSON.stringify(res));
     console.log(`Top: ${exact} no TurboTV. Cauda: ${sYes}/${sChecked} na amostra → ~${Math.round(p * tailSize)} (de ${tailSize.toLocaleString('pt-BR')} títulos).`);
   }
   res.finished = new Date().toISOString(); res.turbotv_calls = calls;
