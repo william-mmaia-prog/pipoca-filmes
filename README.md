@@ -1,4 +1,4 @@
-# Pipoca · Buscador de filmes e séries
+# Cine Família Maia · Buscador de filmes e séries
 
 App web responsivo (PWA) com visual de streaming: destaque principal, fileiras horizontais, Top 10 numerado e detalhes em janela.
 
