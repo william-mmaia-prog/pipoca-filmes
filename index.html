@@ -163,6 +163,37 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 90px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:#111;padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 footer{padding:30px var(--pad) 40px;color:var(--mute);font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Pessoas */
+.people{gap:14px}
+.person{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;scroll-snap-align:start;padding:4px;border-radius:12px}
+.person:hover{background:#ffffff0d}
+.person b{font-size:13px;font-weight:600;line-height:1.2}
+.person small{font-size:12px;color:var(--mute);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.av{width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--bg3);display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--mute);flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.big{width:clamp(96px,14vw,150px);height:clamp(96px,14vw,150px)}
+.phead{display:flex;align-items:center;gap:clamp(16px,3vw,28px);padding:calc(var(--st) + 90px) var(--pad) 16px}
+.phead h1{margin:0 0 6px;font-size:clamp(28px,4.5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+.lnk{padding:0;color:inherit;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:3px}
+.lnk:hover{text-decoration-color:var(--acc)}
+.chip.hl{border-color:var(--acc);color:var(--acc)}
+/* Explorar */
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:6px var(--pad) 14px;align-items:end}
+.filters label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.filters select{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);padding:0 10px;font-size:16px;color:var(--ink)}
+.filters .seg{display:flex;gap:8px;grid-column:1/-1}
+.filters .ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px}
+.filters .ck input{width:20px;height:20px;accent-color:var(--acc)}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap;grid-column:span 2}
+.filters .ck{grid-column:span 2}
+.more{display:flex;justify-content:center;padding:0 var(--pad) 30px}
+.inst{color:var(--acc)}
+[hidden]{display:none!important}
+@media(max-width:760px){.tabbar button{font-size:11px}.person{width:92px}.av{width:72px;height:72px}.filters{grid-template-columns:1fr 1fr}.filters .ck,.fbtns{grid-column:1/-1}}
+@media(max-width:380px){.filters{grid-template-columns:1fr}}
+.form .close{position:absolute;top:10px;right:10px;background:#ffffff14}
+.form{position:relative}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -173,13 +204,15 @@ footer{padding:30px var(--pad) 40px;color:var(--mute);font-size:13px;display:fle
     <button data-view="home">Início</button>
     <button data-view="movie">Filmes</button>
     <button data-view="tv">Séries</button>
+    <button data-view="explore">Explorar</button>
     <button data-view="list">Minha lista</button>
   </nav>
   <div class="sp"></div>
   <form class="search" role="search" id="sform">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Buscar no TurboTV" autocomplete="off" enterkeyhint="search" aria-label="Buscar filmes e séries">
+    <input id="q" type="search" placeholder="Título, ator, diretor ou ano" autocomplete="off" enterkeyhint="search" aria-label="Buscar filmes e séries">
   </form>
+  <button class="ibtn inst" id="inst" data-install hidden aria-label="Instalar app" title="Instalar app"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
 </header>
 
 <main id="app" aria-live="polite"></main>
@@ -188,7 +221,8 @@ footer{padding:30px var(--pad) 40px;color:var(--mute);font-size:13px;display:fle
   <button data-view="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Início</button>
   <button data-view="movie"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Filmes</button>
   <button data-view="tv"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="m8 2 4 4 4-4"/></svg>Séries</button>
-  <button data-view="list"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Minha lista</button>
+  <button data-view="explore"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explorar</button>
+  <button data-view="list"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Lista</button>
 </div>
 
 <dialog id="modal" aria-label="Detalhes"></dialog>
@@ -225,15 +259,19 @@ const yearOf=it=>(it.date||it.release_date||it.first_air_date||'').slice(0,4);
 const keyOf=it=>it.media_type+':'+it.id;
 function mix(a,b){const o=[],seen=new Set();for(let i=0;i<Math.max(a.length,b.length);i++)for(const x of [a[i],b[i]])if(x&&!seen.has(keyOf(x))){seen.add(keyOf(x));o.push(x)}return o}
 
-/* ---------- Minha lista ---------- */
-let myList=store.get(LS.list,[]);
-const inList=it=>myList.includes(keyOf(it))||myList.some(x=>x&&x.id===it.id&&x.media_type===it.media_type);
+/* ---------- Minha lista (guarda o título inteiro, mesmo os achados na busca ao vivo) ---------- */
+let myList=store.get(LS.list,[]).map(x=>typeof x==='string'?x:x&&x.id?{...x,date:x.date||x.release_date}:null).filter(Boolean);
+const lkey=x=>typeof x==='string'?x:x.media_type+':'+x.id;
+const inList=it=>myList.some(x=>lkey(x)===keyOf(it));
 function toggleList(it){
   const k=keyOf(it);
-  myList=myList.map(x=>typeof x==='string'?x:x.media_type+':'+x.id);
-  if(myList.includes(k)){myList=myList.filter(x=>x!==k);toast('Removido da sua lista')}else{myList.unshift(k);toast('Adicionado à sua lista')}
+  if(inList(it)){myList=myList.filter(x=>lkey(x)!==k);toast('Removido da sua lista')}
+  else{const {_n,...plain}=it;myList.unshift(plain);toast('Adicionado à sua lista')}
   store.set(LS.list,myList);
 }
+const addItems=list=>{for(const it of list){const k=keyOf(it);if(!BY.has(k))BY.set(k,{...it,_n:norm(it.title)+' | '+norm(it.original)})}return list.map(it=>BY.get(keyOf(it)))};
+async function api(path){const r=await fetch('api/'+path);if(!r.ok)throw new Error(r.status);return r.json()}
+const HASAPI=!/github\.io$/.test(location.hostname);
 
 /* ---------- Componentes ---------- */
 const ICON={
@@ -246,11 +284,11 @@ const ICON={
   r:'<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>'
 };
 const listBtn=it=>inList(it)?ICON.check+' Na lista':ICON.plus+' Minha lista';
-function card(it,rank){
+function card(it,rank,role){
   const k=keyOf(it);
   const img=it.poster_path?`<img src="${IMG}w342${esc(it.poster_path)}" srcset="${IMG}w185${esc(it.poster_path)} 185w, ${IMG}w342${esc(it.poster_path)} 342w" sizes="(max-width:600px) 34vw, 200px" alt="" loading="lazy" decoding="async">`:`<div class="ph">${esc(titleOf(it))}</div>`;
   const rt=it.vote_average?`<span class="rt">★ ${it.vote_average.toFixed(1)}</span>`:'';
-  const body=`${img}${rt}<span class="tp">${it.media_type==='movie'?'Filme':'Série'}</span><div class="ov"><b>${esc(titleOf(it))}</b><span>${esc(yearOf(it))}</span></div>`;
+  const body=`${img}${rt}<span class="tp">${it.media_type==='movie'?'Filme':'Série'}</span><div class="ov"><b>${esc(titleOf(it))}</b><span>${esc(yearOf(it))}${role&&it.role?` · ${esc(it.role)}`:''}</span></div>`;
   return `<button class="card" data-k="${esc(k)}" aria-label="${esc(titleOf(it))}">${rank?`<span class="n">${rank}</span><span class="pw">${body}</span>`:body}</button>`;
 }
 function row(title,sub,list,opts={}){
@@ -292,7 +330,7 @@ function setView(v,g=''){
 }
 function render(){
   if(!CAT){app.innerHTML=`<div class="empty" style="padding-top:140px"><h3>Montando o catálogo</h3><p>A primeira verificação no TurboTV ainda está rodando. Volte em alguns minutos.</p></div>`;return}
-  if(view==='home')renderHome();else if(view==='movie'||view==='tv')renderType(view);else if(view==='list')renderList();
+  if(view==='home')renderHome();else if(view==='movie'||view==='tv')renderType(view);else if(view==='list')renderList();else if(view==='explore')renderExplore();else if(view==='person')renderPerson();
   bindRows();footer();
 }
 function renderHome(){
@@ -337,24 +375,29 @@ function renderType(t){
   app.querySelector('.chips').onclick=e=>{const b=e.target.closest('.chip');if(b)setView(t,b.dataset.g)};
 }
 function renderList(){
-  const its=myList.map(x=>BY.get(typeof x==='string'?x:x.media_type+':'+x.id)).filter(Boolean);
+  const its=myList.map(x=>typeof x==='string'?BY.get(x):addItems([x])[0]).filter(Boolean);
   app.innerHTML=`<h1 class="page-title">Minha lista</h1><p class="page-sub">${its.length?`${its.length} título(s) salvos neste aparelho`:''}</p>`+
    (its.length?`<div class="grid">${its.map(it=>card(it)).join('')}</div>`:`<div class="empty"><h3>Sua lista está vazia</h3><p>Toque em “Minha lista” em qualquer título para guardá-lo aqui.</p></div>`);
 }
 
 /* ---------- Busca (instantânea, só no catálogo TurboTV) ---------- */
+/* ---------- Busca: títulos do catálogo na hora + busca ao vivo (títulos e pessoas) ---------- */
 let sTimer,sType='all',sCtl=0;const live=new Map();
 function localHits(q){const words=q.split(' ');
   return [...BY.values()].map(it=>{let s=0;if(it._n.startsWith(q))s+=3;if(it._n.includes(q))s+=2;if(words.every(w=>it._n.includes(w)))s+=1;return [s,it]}).filter(([s])=>s>0)
     .sort((a,b)=>b[0]-a[0]||(b[1].popularity||0)-(a[1].popularity||0)).map(([,it])=>it)}
-function showResults(raw,list,state){
+const peopleRow=ps=>ps.length?`<section class="row"><h2>Pessoas <small>toque para ver a filmografia no TurboTV</small></h2><div class="track people">${ps.map(p=>`<button class="person" data-person="${p.id}" data-name="${esc(p.name)}"><span class="av">${p.photo?`<img src="${IMG}w185${esc(p.photo)}" alt="" loading="lazy">`:esc(p.name[0])}</span><b>${esc(p.name)}</b><small>${p.dept==='Directing'?'Direção':p.dept==='Writing'?'Roteiro':'Elenco'}</small></button>`).join('')}</div></section>`:'';
+function showResults(raw,list,state,people=[]){
+  const y=raw.trim().match(/^(19|20)\d\d$/)?.[0];
   let r=sType==='all'?list:list.filter(it=>it.media_type===sType);
-  const note={loading:'<p class="page-sub">Procurando mais títulos no TurboTV…</p>',done:'',off:''}[state]||'';
+  const note=state==='loading'?`<p class="page-sub">${HASAPI?'Procurando mais títulos e pessoas no TurboTV…':''}</p>`:'';
   app.innerHTML=`<h1 class="page-title">Resultados para “${esc(raw.trim())}”</h1>
-   <div class="chips" id="stype">${[['all','Tudo'],['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button class="chip" data-t="${v}" aria-pressed="${v===sType}">${n}</button>`).join('')}</div>
-   ${r.length?`<p class="page-sub">${r.length} no catálogo do TurboTV</p><div class="grid">${r.map(it=>card(it)).join('')}</div>`:''}${note}
-   ${state==='loading'&&!r.length?'':`<div class="empty">${r.length?'':`<h3>Não encontrei no TurboTV</h3>`}<p>${r.length?'Não achou o que queria?':'Tente o nome original ou menos palavras.'}</p><button class="btn sec" data-catalog="${esc(raw.trim())}">Buscar “${esc(raw.trim())}” no site do TurboTV</button></div>`}`;
-  $('#stype').onclick=e=>{const b=e.target.closest('.chip');if(b){sType=b.dataset.t;doSearch($('#q').value)}};
+   <div class="chips" id="stype">${[['all','Tudo'],['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button class="chip" data-t="${v}" aria-pressed="${v===sType}">${n}</button>`).join('')}
+   ${y?`<button class="chip hl" data-year="${y}">Tudo que estreou em ${y} →</button>`:''}</div>
+   ${peopleRow(people)}
+   ${r.length?`<p class="page-sub">${r.length} título(s) no catálogo do TurboTV</p><div class="grid">${r.map(it=>card(it)).join('')}</div>`:''}${note}
+   ${state==='loading'&&!r.length?'':`<div class="empty">${r.length||people.length?'':`<h3>Não encontrei no TurboTV</h3>`}<p>${r.length?'Não achou o que queria?':'Tente o nome original, o nome de um ator ou menos palavras.'}</p><button class="btn sec" data-catalog="${esc(raw.trim())}">Buscar “${esc(raw.trim())}” no site do TurboTV</button></div>`}`;
+  $('#stype').onclick=e=>{const b=e.target.closest('.chip[data-t]');if(b){sType=b.dataset.t;doSearch($('#q').value)}};
 }
 function doSearch(raw){
   clearTimeout(sTimer);
@@ -362,61 +405,190 @@ function doSearch(raw){
   if(q.length<2){if(view==='search')setView(store.get(LS.view,'home'));return}
   if(!CAT)return;
   view='search';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',false));
-  const local=localHits(q),my=++sCtl;
+  const y=raw.trim().match(/^(19|20)\d\d$/)?.[0];
+  const local=y?[...BY.values()].filter(it=>yearOf(it)===y).sort((a,b)=>(b.popularity||0)-(a.popularity||0)):localHits(q),my=++sCtl;
   const merge=extra=>{const seen=new Set(local.map(keyOf));return local.concat(extra.filter(it=>!seen.has(keyOf(it))&&seen.add(keyOf(it))))};
-  if(live.has(q)){showResults(raw,merge(live.get(q)),'done');return}
-  showResults(raw,local,'loading');
+  if(live.has(q)){const l=live.get(q);showResults(raw,merge(l.items),'done',l.people);return}
+  showResults(raw,local,HASAPI&&!y?'loading':'done');
+  if(!HASAPI||y)return;
   sTimer=setTimeout(async()=>{
     try{
-      const r=await fetch('api/search?q='+encodeURIComponent(raw.trim()));
-      if(!r.ok)throw 0;const j=await r.json();
-      for(const it of j.items){const k=keyOf(it);if(!BY.has(k))BY.set(k,{...it,_n:norm(it.title)+' | '+norm(it.original)})}
-      live.set(q,j.items);
-      if(my===sCtl)showResults(raw,merge(j.items),'done');
+      const j=await api('search?q='+encodeURIComponent(raw.trim()));
+      const items=addItems(j.items);live.set(q,{items,people:j.people||[]});
+      if(my===sCtl)showResults(raw,merge(items),'done',j.people||[]);
     }catch{if(my===sCtl)showResults(raw,local,'off')}
   },450);
+}
+
+/* ---------- Explorar: filtros por ano, década, gênero, nota e ordenação ---------- */
+let EX={type:'movie',genre:'',year:'',decade:'',rating:'',sort:'pop',lang:''},exPage=1,exItems=[],exMore=false,exCtl=0;
+const THIS_YEAR=new Date().getFullYear();
+const DECADES=[2020,2010,2000,1990,1980,1970,1960];
+function exLocal(){
+  return [...BY.values()].filter(it=>{
+    if(it.media_type!==EX.type)return false;
+    const y=+yearOf(it);
+    if(EX.year&&y!==+EX.year)return false;
+    if(EX.decade&&!(y>=+EX.decade&&y<=+EX.decade+9))return false;
+    if(EX.genre&&!(it.genre_ids||[]).includes(+EX.genre))return false;
+    if(EX.rating&&(it.vote_average||0)<+EX.rating)return false;
+    return true;
+  }).sort(exSort);
+}
+function exSort(a,b){
+  if(EX.sort==='top')return (b.vote_average||0)-(a.vote_average||0);
+  if(EX.sort==='new')return String(b.date||'').localeCompare(String(a.date||''));
+  if(EX.sort==='old')return String(a.date||'').localeCompare(String(b.date||''));
+  return (b.popularity||0)-(a.popularity||0);
+}
+const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`;
+function renderExplore(){
+  const years=Array.from({length:THIS_YEAR-1949},(_,i)=>THIS_YEAR-i);
+  app.innerHTML=`<h1 class="page-title">Explorar</h1><p class="page-sub">Combine os filtros. Só aparece o que existe no TurboTV.</p>
+  <form class="filters" id="exf">
+    <div class="seg" role="radiogroup" aria-label="Tipo">${[['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button type="button" class="chip" data-ex="type" data-v="${v}" aria-pressed="${EX.type===v}">${n}</button>`).join('')}</div>
+    <label>Ano de estreia<select name="year"><option value="">Qualquer ano</option>${years.map(y=>opt(y,y,EX.year)).join('')}</select></label>
+    <label>Década<select name="decade"><option value="">Qualquer década</option>${DECADES.map(d=>opt(d,`Anos ${String(d).slice(2)}`,EX.decade)).join('')}</select></label>
+    <label>Gênero<select name="genre"><option value="">Todos os gêneros</option>${GENRES[EX.type].map(([id,n])=>opt(id,n,EX.genre)).join('')}</select></label>
+    <label>Nota mínima<select name="rating"><option value="">Qualquer nota</option>${[6,7,8].map(n=>opt(n,`★ ${n}+`,EX.rating)).join('')}</select></label>
+    <label>Ordenar por<select name="sort">${[['pop','Mais populares'],['top','Mais bem avaliados'],['new','Mais recentes'],['old','Mais antigos']].map(([v,n])=>opt(v,n,EX.sort)).join('')}</select></label>
+    <label class="ck"><input type="checkbox" name="lang" value="pt"${EX.lang==='pt'?' checked':''}> Só produções brasileiras/portuguesas</label>
+    <div class="fbtns"><button type="button" class="btn sec" data-surprise>🎲 Surpreenda-me</button><button type="button" class="btn sec" id="exclear">Limpar filtros</button></div>
+  </form>
+  <div id="exres"></div>`;
+  const f=$('#exf');
+  f.onchange=e=>{const t=e.target;if(!t.name)return;EX[t.name]=t.type==='checkbox'?(t.checked?t.value:''):t.value;if(t.name==='year'&&t.value)EX.decade='';if(t.name==='decade'&&t.value)EX.year='';exRun()};
+  f.onclick=e=>{const b=e.target.closest('[data-ex]');if(b){EX[b.dataset.ex]=b.dataset.v;EX.genre='';renderExplore();bindRows();footer()}};
+  $('#exclear').onclick=()=>{EX={type:EX.type,genre:'',year:'',decade:'',rating:'',sort:'pop',lang:''};renderExplore();bindRows();footer()};
+  exRun();
+}
+async function exRun(more){
+  const my=++exCtl;
+  if(!more){exPage=1;exItems=EX.lang?[]:exLocal();for(const s of ['year','decade'])$(`#exf [name=${s}]`)&&($(`#exf [name=${s}]`).value=EX[s])}
+  exDraw(HASAPI?'loading':'done');
+  if(!HASAPI)return;
+  try{
+    const p=new URLSearchParams({type:EX.type,genre:EX.genre,year:EX.year,decade:EX.decade,rating:EX.rating,sort:EX.sort,lang:EX.lang,page:exPage});
+    const j=await api('discover?'+p);if(my!==exCtl)return;
+    const seen=new Set(exItems.map(keyOf));
+    exItems=exItems.concat(addItems(j.items).filter(it=>!seen.has(keyOf(it))&&seen.add(keyOf(it))));
+    if(!more)exItems.sort(exSort);
+    exMore=j.more;exDraw('done');
+  }catch{if(my===exCtl){exMore=false;exDraw('done')}}
+}
+function exDraw(state){
+  const el=$('#exres');if(!el)return;
+  const label=[EX.year&&`de ${EX.year}`,EX.decade&&`dos anos ${String(EX.decade).slice(2)}`,EX.genre&&GNAME[EX.genre],EX.rating&&`nota ${EX.rating}+`].filter(Boolean).join(' · ');
+  el.innerHTML=`<p class="page-sub">${exItems.length} ${EX.type==='movie'?'filme(s)':'série(s)'}${label?' '+esc(label):''}${state==='loading'?' · procurando mais no TurboTV…':''}</p>
+   ${exItems.length?`<div class="grid">${exItems.map(it=>card(it)).join('')}</div>`:state==='loading'?`<div class="grid">${Array.from({length:12},()=>'<div class="card sk"></div>').join('')}</div>`:`<div class="empty"><h3>Nada com esses filtros</h3><p>Tente outro ano ou tire algum filtro.</p></div>`}
+   ${exMore&&state==='done'?`<div class="more"><button class="btn sec" id="exmore">Carregar mais</button></div>`:''}`;
+  const m=$('#exmore');if(m)m.onclick=()=>{exPage++;exRun(true)};
+}
+function surprise(){
+  const pool=(view==='explore'&&exItems.length?exItems:[...BY.values()]).filter(x=>x.poster_path&&(x.vote_average||0)>=6.5);
+  if(!pool.length)return toast('Nada para sortear ainda');
+  const it=pool[Math.floor(Math.random()*pool.length)];openDetail(keyOf(it));
+}
+
+/* ---------- Pessoa: filmografia no TurboTV ---------- */
+let PERSON=null,pType='all';
+async function openPerson(id,name){
+  PERSON={id,name,loading:true};pType='all';
+  view='person';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',false));
+  window.scrollTo({top:0});render();
+  try{const j=await api('person?id='+id);if(PERSON?.id!==id)return;PERSON={...j.person,items:addItems(j.items),checked:j.checked,total:j.total};}
+  catch{if(PERSON?.id===id)PERSON={...PERSON,loading:false,error:true}}
+  if(view==='person')render();
+}
+function renderPerson(){
+  const p=PERSON;if(!p){setView('home');return}
+  const its=(p.items||[]).filter(it=>pType==='all'||it.media_type===pType);
+  const age=p.birthday?Math.floor((Date.now()-Date.parse(p.birthday))/31557600000):null;
+  app.innerHTML=`<section class="phead">
+     <span class="av big">${p.photo?`<img src="${IMG}w185${esc(p.photo)}" alt="">`:esc((p.name||'?')[0])}</span>
+     <div><h1>${esc(p.name||'')}</h1><p class="page-sub" style="padding:0">${p.loading?'Conferindo a filmografia no TurboTV…':p.error?'Não foi possível carregar agora.':`${(p.items||[]).length} título(s) no TurboTV${p.dept==='Directing'?' · direção':''}${age&&age<110?` · ${age} anos`:''}${p.place?` · ${esc(p.place)}`:''}`}</p></div></section>
+   ${p.items?`<div class="chips" id="ptype">${[['all','Tudo'],['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button class="chip" data-t="${v}" aria-pressed="${v===pType}">${n}</button>`).join('')}</div>
+   ${its.length?`<div class="grid">${its.map(it=>card(it,0,true)).join('')}</div>`:`<div class="empty"><h3>Nada no TurboTV</h3><p>Nenhum trabalho dessa pessoa está no catálogo agora.</p></div>`}`
+   :p.loading?`<div class="grid">${Array.from({length:12},()=>'<div class="card sk"></div>').join('')}</div>`:''}`;
+  const pt=$('#ptype');if(pt)pt.onclick=e=>{const b=e.target.closest('.chip');if(b){pType=b.dataset.t;render()}};
+}
+
+/* ---------- Instalar como app (ícone na tela inicial / menu Iniciar) ---------- */
+let deferredPrompt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function showInstall(){const b=$('#inst');if(b)b.hidden=!!standalone()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
+addEventListener('appinstalled',()=>{deferredPrompt=null;showInstall();toast('Pipoca instalado! Procure o ícone no seu aparelho.')});
+async function install(){
+  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice.catch(()=>{});deferredPrompt=null;showInstall();return}
+  const m=$('#modal');
+  m.innerHTML=`<div class="form"><button class="ibtn close" data-close aria-label="Fechar">${ICON.x}</button>
+    <h2>Instalar o Pipoca</h2>
+    ${isIOS?`<p>No iPhone ou iPad, pelo Safari:</p><ol><li>Toque no botão <b>Compartilhar</b> (quadrado com seta para cima)</li><li>Role e toque em <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b>. O ícone do Pipoca aparece na sua tela.</li></ol>`
+    :`<ol><li><b>Android (Chrome):</b> menu ⋮ › <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li><li><b>Windows (Chrome ou Edge):</b> ícone de instalar na barra de endereço, ou menu › <b>Aplicativos › Instalar este site como aplicativo</b></li></ol>`}
+    <p>O app abre em tela cheia, com ícone próprio, como um aplicativo normal.</p></div>`;
+  if(!m.open)m.showModal();
 }
 
 /* ---------- Detalhes ---------- */
 function openDetail(k){
   const d=BY.get(k);if(!d)return;const m=$('#modal'),t=d.media_type;
   const g=(d.genre_ids||[]).map(id=>GNAME[id]).filter(Boolean);
+  const y=yearOf(d);
   const sim=[...BY.values()].filter(x=>x.media_type===t&&keyOf(x)!==k&&(x.genre_ids||[]).some(id=>(d.genre_ids||[]).includes(id)))
     .map(x=>[(x.genre_ids||[]).filter(id=>(d.genre_ids||[]).includes(id)).length*100+(x.popularity||0)/10,x]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(([,x])=>x);
   m.innerHTML=`<div class="mh" style="background-image:url(&quot;${IMG}w1280${esc(d.backdrop_path||'')}&quot;)">
       <button class="ibtn close" data-close aria-label="Fechar">${ICON.x}</button></div>
     <div class="mb">
       <h2>${esc(titleOf(d))}</h2>
-      <div class="meta">${d.vote_average?`<span class="star">★ ${d.vote_average.toFixed(1)}</span>${d.vote_count?`<span>${d.vote_count} votos</span>`:''}`:''}<span>${esc(yearOf(d))}</span><span class="tag">${t==='movie'?'Filme':'Série'}</span><span class="tag" style="border-color:var(--acc);color:var(--acc)">No TurboTV</span></div>
+      <div class="meta">${d.vote_average?`<span class="star">★ ${d.vote_average.toFixed(1)}</span>${d.vote_count?`<span>${d.vote_count} votos</span>`:''}`:''}${y?`<button class="lnk" data-year="${y}" data-type="${t}" title="Ver tudo de ${y}">${y}</button>`:''}<span id="dur"></span><span class="tag">${t==='movie'?'Filme':'Série'}</span><span class="tag" style="border-color:var(--acc);color:var(--acc)">No TurboTV</span></div>
       <div class="btns">
         <button class="btn pri" data-catalog="${esc(titleOf(d))}">${ICON.play} Assistir no TurboTV</button>
         <button class="btn sec" data-add="${esc(k)}">${listBtn(d)}</button>
-        <a class="btn sec" href="https://www.youtube.com/results?search_query=${encodeURIComponent(titleOf(d)+' trailer '+yearOf(d))}" target="_blank" rel="noopener">Trailer</a>
+        <a class="btn sec" id="trl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(titleOf(d)+' trailer '+y)}" target="_blank" rel="noopener">Trailer</a>
       </div>
       <div class="mcols">
         <div><p>${esc(d.overview||'Sinopse não disponível em português.')}</p></div>
         <div class="kv">
           ${g.length?`<div>Gêneros: <b>${esc(g.join(', '))}</b></div>`:''}
+          ${d.role?`<div>Papel: <b>${esc(d.role)}</b></div>`:''}
           ${d.original&&d.original!==d.title?`<div>Título original: <b>${esc(d.original)}</b></div>`:''}
-          <div>Popularidade: <b>${Math.round(d.popularity||0)}</b></div>
+          <div id="dir"></div>
           <div><a href="https://www.themoviedb.org/${t}/${d.id}" target="_blank" rel="noopener">Ver ficha completa no TMDB</a></div>
         </div>
       </div>
+      <div id="cast"></div>
       ${sim.length?`<h3>Parecidos no TurboTV</h3><div class="sim">${sim.map(x=>card(x)).join('')}</div>`:''}
     </div>`;
   if(!m.open)m.showModal();m.scrollTop=0;
+  if(!HASAPI)return;
+  api(`title?type=${t}&id=${d.id}`).then(x=>{
+    if(!m.open||!m.querySelector('#cast'))return;
+    const dur=t==='movie'?(x.runtime?`${Math.floor(x.runtime/60)}h ${x.runtime%60}min`:''):(x.seasons?`${x.seasons} temporada${x.seasons>1?'s':''}`:'');
+    $('#dur').textContent=dur;
+    if(x.trailer){const a=$('#trl');a.outerHTML=`<button class="btn sec" data-trailer="${esc(x.trailer)}">Trailer</button>`}
+    if(x.directors.length)$('#dir').innerHTML=`${t==='movie'?'Direção':'Criação'}: ${x.directors.map(p=>`<button class="lnk" data-person="${p.id}" data-name="${esc(p.name)}"><b>${esc(p.name)}</b></button>`).join(', ')}`;
+    if(x.cast.length)$('#cast').innerHTML=`<h3>Elenco <small class="kv">toque para ver outros trabalhos no TurboTV</small></h3><div class="track people" style="padding-left:0">${x.cast.map(p=>`<button class="person" data-person="${p.id}" data-name="${esc(p.name)}"><span class="av">${p.photo?`<img src="${IMG}w185${esc(p.photo)}" alt="" loading="lazy">`:esc(p.name[0])}</span><b>${esc(p.name)}</b><small>${esc(p.character||'')}</small></button>`).join('')}</div>`;
+  }).catch(()=>{});
 }
-function closeModal(){const m=$('#modal');if(m.open)m.close()}
+
+function closeModal(){const m=$('#modal');m.querySelector('iframe')?.remove();if(m.open)m.close()}
 function footer(){const f=document.createElement('footer');f.innerHTML=`Disponibilidade conferida no TurboTV todos os dias. Capas, sinopses e tendências: <b style="color:#01b4e4">TMDB</b>. Este app usa a API do TMDB, mas não é endossado nem certificado por ele.`;app.append(f)}
 let tt;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',async e=>{
   const v=e.target.closest('[data-view]');if(v){closeModal();setView(v.dataset.view);return}
+  const pe=e.target.closest('[data-person]');if(pe){closeModal();openPerson(+pe.dataset.person,pe.dataset.name||'');return}
+  const yr=e.target.closest('[data-year]');if(yr){closeModal();EX={...EX,year:yr.dataset.year,decade:'',type:yr.dataset.type||EX.type};setView('explore');return}
+  if(e.target.closest('[data-surprise]')){surprise();return}
+  if(e.target.closest('[data-install]')){install();return}
   const c=e.target.closest('.card[data-k]');if(c){openDetail(c.dataset.k);return}
   const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
   const a=e.target.closest('[data-add]');if(a){const it=BY.get(a.dataset.add);if(it){toggleList(it);a.innerHTML=listBtn(it);if(view==='list')render()}return}
   if(e.target.closest('[data-close]')){closeModal();return}
+  const tr=e.target.closest('[data-trailer]');if(tr){const mh=$('#modal .mh');mh.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.dataset.trailer)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`);$('#modal').scrollTo({top:0,behavior:'smooth'});return}
   const cat=e.target.closest('[data-catalog]');if(cat){try{await navigator.clipboard.writeText(cat.dataset.catalog);toast('Título copiado. Cole na busca do TurboTV.')}catch{}window.open(CATALOG_URL,'_blank','noopener');return}
 });
 $('#modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
@@ -426,9 +598,10 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.t
 const hdr=$('#hdr');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>40),{passive:true});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-const sv=store.get(LS.view,'home');view=['home','movie','tv','list'].includes(sv)?sv:'home';
+const sv=new URLSearchParams(location.search).get('v')||store.get(LS.view,'home');view=['home','movie','tv','list','explore'].includes(sv)?sv:'home';
 document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===view));
 app.innerHTML='<div class="hero sk"></div>';
+showInstall();
 loadCatalog().catch(()=>{}).finally(render);
 }
 

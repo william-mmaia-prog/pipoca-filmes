@@ -1,5 +1,5 @@
 // Cache do "esqueleto" do app (funciona offline) + cache de imagens de capa.
-const V='pipoca-v2';
+const V='pipoca-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='pipoca-img').map(k=>caches.delete(k)))));self.clients.claim()});

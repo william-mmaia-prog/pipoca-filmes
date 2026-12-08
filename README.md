@@ -15,6 +15,12 @@ Hospedado na Vercel, o app ganha a busca ao vivo: `api/search.js` pesquisa qualq
 
 No GitHub Pages o app continua funcionando, só que a busca fica limitada ao catálogo diário.
 
+## Formas de buscar
+- **Título** (português ou original), com resultados do catálogo na hora e busca ao vivo no TurboTV.
+- **Ator, atriz ou diretor**: a busca mostra as pessoas. Ao tocar, aparece tudo o que ela fez e que existe no TurboTV. No detalhe de um título, o elenco e a direção também são clicáveis.
+- **Ano**: digite um ano (ex.: 2019) ou toque no ano de um título.
+- **Explorar**: filtre por tipo, ano de estreia, década, gênero, nota mínima, ordem e produções brasileiras. Tem também o "Surpreenda-me".
+
 ## Como funciona
 - `scripts/build-catalog.mjs` pega as tendências no TMDB e consulta cada título na API pública do TurboTV.
 - O resultado vai para `data/catalog.json`, que o site lê. **As chaves nunca vão para o site**: ficam nos segredos do repositório (`TMDB_KEY` e `TURBOTV_KEY`).
