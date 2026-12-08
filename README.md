@@ -8,6 +8,13 @@ App web responsivo (PWA) com visual de streaming: destaque principal, fileiras h
 - **Busca instantânea** dentro do catálogo verificado, com atalho para buscar direto no TurboTV quando o título não aparece.
 - **Minha lista** salva no aparelho. Funciona no Windows, Android e iPhone, e instala como app.
 
+## Na Vercel (busca ao vivo)
+Hospedado na Vercel, o app ganha a busca ao vivo: `api/search.js` pesquisa qualquer título no TMDB e confere na hora no TurboTV, devolvendo só o que existe lá. Configure em Settings › Environment Variables:
+- `TMDB_KEY`: chave do TMDB
+- `TURBOTV_KEY`: chave da API pública do TurboTV
+
+No GitHub Pages o app continua funcionando, só que a busca fica limitada ao catálogo diário.
+
 ## Como funciona
 - `scripts/build-catalog.mjs` pega as tendências no TMDB e consulta cada título na API pública do TurboTV.
 - O resultado vai para `data/catalog.json`, que o site lê. **As chaves nunca vão para o site**: ficam nos segredos do repositório (`TMDB_KEY` e `TURBOTV_KEY`).

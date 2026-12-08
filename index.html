@@ -343,24 +343,38 @@ function renderList(){
 }
 
 /* ---------- Busca (instantânea, só no catálogo TurboTV) ---------- */
-let sTimer,sType='all';
+let sTimer,sType='all',sCtl=0;const live=new Map();
+function localHits(q){const words=q.split(' ');
+  return [...BY.values()].map(it=>{let s=0;if(it._n.startsWith(q))s+=3;if(it._n.includes(q))s+=2;if(words.every(w=>it._n.includes(w)))s+=1;return [s,it]}).filter(([s])=>s>0)
+    .sort((a,b)=>b[0]-a[0]||(b[1].popularity||0)-(a[1].popularity||0)).map(([,it])=>it)}
+function showResults(raw,list,state){
+  let r=sType==='all'?list:list.filter(it=>it.media_type===sType);
+  const note={loading:'<p class="page-sub">Procurando mais títulos no TurboTV…</p>',done:'',off:''}[state]||'';
+  app.innerHTML=`<h1 class="page-title">Resultados para “${esc(raw.trim())}”</h1>
+   <div class="chips" id="stype">${[['all','Tudo'],['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button class="chip" data-t="${v}" aria-pressed="${v===sType}">${n}</button>`).join('')}</div>
+   ${r.length?`<p class="page-sub">${r.length} no catálogo do TurboTV</p><div class="grid">${r.map(it=>card(it)).join('')}</div>`:''}${note}
+   ${state==='loading'&&!r.length?'':`<div class="empty">${r.length?'':`<h3>Não encontrei no TurboTV</h3>`}<p>${r.length?'Não achou o que queria?':'Tente o nome original ou menos palavras.'}</p><button class="btn sec" data-catalog="${esc(raw.trim())}">Buscar “${esc(raw.trim())}” no site do TurboTV</button></div>`}`;
+  $('#stype').onclick=e=>{const b=e.target.closest('.chip');if(b){sType=b.dataset.t;doSearch($('#q').value)}};
+}
 function doSearch(raw){
   clearTimeout(sTimer);
   const q=norm(raw);
   if(q.length<2){if(view==='search')setView(store.get(LS.view,'home'));return}
-  sTimer=setTimeout(()=>{
-    if(!CAT)return;
-    view='search';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',false));
-    const words=q.split(' ');
-    let r=[...BY.values()].map(it=>{let s=0;if(it._n.startsWith(q))s+=3;if(it._n.includes(q))s+=2;if(words.every(w=>it._n.includes(w)))s+=1;return [s,it]}).filter(([s])=>s>0);
-    if(sType!=='all')r=r.filter(([,it])=>it.media_type===sType);
-    r.sort((a,b)=>b[0]-a[0]||(b[1].popularity||0)-(a[1].popularity||0));
-    app.innerHTML=`<h1 class="page-title">Resultados para “${esc(raw.trim())}”</h1>
-     <div class="chips" id="stype">${[['all','Tudo'],['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button class="chip" data-t="${v}" aria-pressed="${v===sType}">${n}</button>`).join('')}</div>
-     ${r.length?`<p class="page-sub">${r.length} no catálogo do TurboTV</p><div class="grid">${r.map(([,it])=>card(it)).join('')}</div>`:''}
-     <div class="empty">${r.length?'':`<h3>Não encontrei no catálogo verificado</h3>`}<p>O Pipoca conhece os títulos em alta que já foram conferidos no TurboTV. Para títulos mais antigos, confira direto no site.</p><button class="btn sec" data-catalog="${esc(raw.trim())}">Buscar “${esc(raw.trim())}” no TurboTV</button></div>`;
-    $('#stype').onclick=e=>{const b=e.target.closest('.chip');if(b){sType=b.dataset.t;doSearch($('#q').value)}};
-  },120);
+  if(!CAT)return;
+  view='search';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',false));
+  const local=localHits(q),my=++sCtl;
+  const merge=extra=>{const seen=new Set(local.map(keyOf));return local.concat(extra.filter(it=>!seen.has(keyOf(it))&&seen.add(keyOf(it))))};
+  if(live.has(q)){showResults(raw,merge(live.get(q)),'done');return}
+  showResults(raw,local,'loading');
+  sTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch('api/search?q='+encodeURIComponent(raw.trim()));
+      if(!r.ok)throw 0;const j=await r.json();
+      for(const it of j.items){const k=keyOf(it);if(!BY.has(k))BY.set(k,{...it,_n:norm(it.title)+' | '+norm(it.original)})}
+      live.set(q,j.items);
+      if(my===sCtl)showResults(raw,merge(j.items),'done');
+    }catch{if(my===sCtl)showResults(raw,local,'off')}
+  },450);
 }
 
 /* ---------- Detalhes ---------- */
