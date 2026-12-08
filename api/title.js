@@ -1,5 +1,5 @@
 // Detalhes de um título: elenco (clicável), direção, duração, trailer e onde mais está disponível.
-import { ready, tmdb, cacheFor } from '../lib/core.js';
+import { ready, tmdb, cacheFor, sagaName } from '../lib/core.js';
 
 export default async function handler(req, res) {
   if (!ready(res)) return;
@@ -18,7 +18,8 @@ export default async function handler(req, res) {
       trailer: trailer?.key || null,
       cast: (d.credits?.cast || []).slice(0, 12).map(c => ({ id: c.id, name: c.name, character: c.character, photo: c.profile_path })),
       directors: directors.slice(0, 3).map(c => ({ id: c.id, name: c.name, photo: c.profile_path })),
-      overview: d.overview || ''
+      overview: d.overview || '',
+      collection: d.belongs_to_collection ? { id: d.belongs_to_collection.id, name: sagaName(d.belongs_to_collection.name) } : null
     });
   } catch {
     res.status(502).json({ error: 'Não foi possível carregar agora.' });

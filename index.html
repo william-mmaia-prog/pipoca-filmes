@@ -193,6 +193,33 @@ footer{padding:30px var(--pad) 40px;color:var(--mute);font-size:13px;display:fle
 .more{display:flex;justify-content:center;padding:0 var(--pad) 30px}
 .inst{color:var(--acc)}
 [hidden]{display:none!important}
+/* Sagas */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:4px var(--pad) 30px}
+.scard{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--bg3);text-align:left;border:1px solid var(--line);transition:transform .2s,border-color .2s}
+.scard:hover,.scard:focus-visible{transform:scale(1.02);border-color:var(--acc)}
+.scard img{width:100%;height:100%;object-fit:cover}
+.scard>div{position:absolute;inset:auto 0 0;padding:28px 12px 10px;background:linear-gradient(transparent,#061224f0 55%)}
+.scard b{display:block;font-size:17px;line-height:1.15}.scard small{color:var(--acc);font-size:13px;font-weight:600}
+.track .scard{flex:none;width:clamp(230px,30vw,320px)}
+.sbar{height:4px;border-radius:2px;background:#ffffff26;margin-top:6px;overflow:hidden}.sbar i{display:block;height:100%;background:var(--acc)}
+.shead{position:relative;padding:calc(var(--st) + 90px) var(--pad) 18px;min-height:300px;display:flex;align-items:flex-end}
+.shead .bg{position:absolute;inset:0;background-size:cover;background-position:center 25%;mask-image:linear-gradient(#000 35%,transparent);-webkit-mask-image:linear-gradient(#000 35%,transparent);opacity:.55}
+.shead>div:last-child{position:relative;max-width:760px}
+.shead h1{margin:0 0 6px;font-size:clamp(30px,5vw,50px);line-height:1.05;font-weight:800}
+.shead p{margin:0;color:#ffffffcc;line-height:1.5}
+.parts{list-style:none;margin:0;padding:6px var(--pad) 30px;display:grid;gap:10px;max-width:900px}
+.part{display:flex;align-items:center;gap:14px;width:100%;padding:8px 12px 8px 8px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);text-align:left}
+button.part:hover,button.part:focus-visible{border-color:var(--acc)}
+.part .num{flex:none;width:38px;font-size:28px;font-weight:800;color:var(--acc);text-align:center}
+.part img,.part .noimg{flex:none;width:62px;height:93px;border-radius:7px;object-fit:cover;background:var(--bg3)}
+.part>div{flex:1;min-width:0}.part b{display:block;font-size:16px;line-height:1.25}.part small{color:var(--mute);font-size:13px}
+.part .st{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.part.ok .st{border-color:var(--acc);color:var(--acc)}
+.part.no{opacity:.6}.part.no .num{color:var(--mute)}
+.sfind{display:flex;gap:8px;padding:0 var(--pad) 14px;max-width:560px}
+.sfind input{flex:1;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);padding:0 12px;font-size:16px;color:var(--ink)}
+@media(max-width:760px){.sgrid{grid-template-columns:1fr 1fr;gap:10px}.scard b{font-size:14px}.scard small{font-size:12px}.part .num{width:26px;font-size:22px}.part img,.part .noimg{width:52px;height:78px}}
+@media(max-width:420px){.sgrid{grid-template-columns:1fr}}
 @media(max-width:760px){.tabbar button{font-size:11px}.person{width:92px}.av{width:72px;height:72px}.filters{grid-template-columns:1fr 1fr}.filters .ck,.fbtns{grid-column:1/-1}}
 @media(max-width:380px){.filters{grid-template-columns:1fr}}
 .form .close{position:absolute;top:10px;right:10px;background:#ffffff14}
@@ -233,6 +260,7 @@ dialog.sheet{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;height:fi
     <button data-view="movie">Filmes</button>
     <button data-view="tv">Séries</button>
     <button data-view="explore">Explorar</button>
+    <button data-view="sagas">Sagas</button>
     <button data-view="list">Minha lista</button>
   </nav>
   <div class="sp"></div>
@@ -256,6 +284,7 @@ dialog.sheet{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;height:fi
   <button data-view="movie"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Filmes</button>
   <button data-view="tv"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="m8 2 4 4 4-4"/></svg>Séries</button>
   <button data-view="explore"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explorar</button>
+  <button data-view="sagas"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="5" height="14" rx="1"/><rect x="9.5" y="5" width="5" height="14" rx="1"/><rect x="16" y="5" width="5" height="14" rx="1"/></svg>Sagas</button>
   <button data-view="list"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Lista</button>
 </div>
 
@@ -364,7 +393,7 @@ function setView(v,g=''){
 }
 function render(){
   if(!CAT){app.innerHTML=`<div class="empty" style="padding-top:140px"><h3>Montando o catálogo</h3><p>A primeira verificação no TurboTV ainda está rodando. Volte em alguns minutos.</p></div>`;return}
-  if(view==='home')renderHome();else if(view==='movie'||view==='tv')renderType(view);else if(view==='list')renderList();else if(view==='explore')renderExplore();else if(view==='person')renderPerson();
+  if(view==='home')renderHome();else if(view==='movie'||view==='tv')renderType(view);else if(view==='list')renderList();else if(view==='explore')renderExplore();else if(view==='person')renderPerson();else if(view==='sagas')renderSagas();else if(view==='saga')renderSaga();
   bindRows();footer();
 }
 function renderHome(){
@@ -374,6 +403,7 @@ function renderHome(){
     row('Filmes em alta na semana','',rowItems('movie_week'))+
     row('Séries em alta na semana','',rowItems('tv_week'))+
     row('Lançamentos dos cinemas','',rowItems('now_playing'))+
+    sagaRow('Sagas para maratonar','em ordem, do primeiro ao último',(CAT.sagas||[]).slice(0,16))+
     row('Séries com episódios novos','',rowItems('on_air'))+
     row('Ação do momento','filmes',rowItems('hot_movie_28'))+
     row('Comédias do momento','filmes',rowItems('hot_movie_35'))+
@@ -421,13 +451,14 @@ function localHits(q){const words=q.split(' ');
   return [...BY.values()].map(it=>{let s=0;if(it._n.startsWith(q))s+=3;if(it._n.includes(q))s+=2;if(words.every(w=>it._n.includes(w)))s+=1;return [s,it]}).filter(([s])=>s>0)
     .sort((a,b)=>b[0]-a[0]||(b[1].popularity||0)-(a[1].popularity||0)).map(([,it])=>it)}
 const peopleRow=ps=>ps.length?`<section class="row"><h2>Pessoas <small>toque para ver a filmografia no TurboTV</small></h2><div class="track people">${ps.map(p=>`<button class="person" data-person="${p.id}" data-name="${esc(p.name)}"><span class="av">${p.photo?`<img src="${IMG}w185${esc(p.photo)}" alt="" loading="lazy">`:esc(p.name[0])}</span><b>${esc(p.name)}</b><small>${p.dept==='Directing'?'Direção':p.dept==='Writing'?'Roteiro':'Elenco'}</small></button>`).join('')}</div></section>`:'';
-function showResults(raw,list,state,people=[]){
+function showResults(raw,list,state,people=[],sagas=[]){
   const y=raw.trim().match(/^(19|20)\d\d$/)?.[0];
   let r=sType==='all'?list:list.filter(it=>it.media_type===sType);
   const note=state==='loading'?`<p class="page-sub">${HASAPI?'Procurando mais títulos e pessoas no TurboTV…':''}</p>`:'';
   app.innerHTML=`<h1 class="page-title">Resultados para “${esc(raw.trim())}”</h1>
    <div class="chips" id="stype">${[['all','Tudo'],['movie','Filmes'],['tv','Séries']].map(([v,n])=>`<button class="chip" data-t="${v}" aria-pressed="${v===sType}">${n}</button>`).join('')}
    ${y?`<button class="chip hl" data-year="${y}">Tudo que estreou em ${y} →</button>`:''}</div>
+   ${sagaRow('Sagas','todos os filmes em ordem',mergeSagas(localSagas(norm(raw)),sagas),1)}
    ${peopleRow(people)}
    ${r.length?`<p class="page-sub">${r.length} título(s) no catálogo do TurboTV</p><div class="grid">${r.map(it=>card(it)).join('')}</div>`:''}${note}
    ${state==='loading'&&!r.length?'':`<div class="empty">${r.length||people.length?'':`<h3>Não encontrei no TurboTV</h3>`}<p>${r.length?'Não achou o que queria?':'Tente o nome original, o nome de um ator ou menos palavras.'}</p><button class="btn sec" data-catalog="${esc(raw.trim())}">Buscar “${esc(raw.trim())}” no site do TurboTV</button></div>`}`;
@@ -442,14 +473,14 @@ function doSearch(raw){
   const y=raw.trim().match(/^(19|20)\d\d$/)?.[0];
   const local=y?[...BY.values()].filter(it=>yearOf(it)===y).sort((a,b)=>(b.popularity||0)-(a.popularity||0)):localHits(q),my=++sCtl;
   const merge=extra=>{const seen=new Set(local.map(keyOf));return local.concat(extra.filter(it=>!seen.has(keyOf(it))&&seen.add(keyOf(it))))};
-  if(live.has(q)){const l=live.get(q);showResults(raw,merge(l.items),'done',l.people);return}
+  if(live.has(q)){const l=live.get(q);showResults(raw,merge(l.items),'done',l.people,l.sagas);return}
   showResults(raw,local,HASAPI&&!y?'loading':'done');
   if(!HASAPI||y)return;
   sTimer=setTimeout(async()=>{
     try{
       const j=await api('search?q='+encodeURIComponent(raw.trim()));
-      const items=addItems(j.items);live.set(q,{items,people:j.people||[]});
-      if(my===sCtl)showResults(raw,merge(items),'done',j.people||[]);
+      const items=addItems(j.items);live.set(q,{items,people:j.people||[],sagas:j.sagas||[]});
+      if(my===sCtl)showResults(raw,merge(items),'done',j.people||[],j.sagas||[]);
     }catch{if(my===sCtl)showResults(raw,local,'off')}
   },450);
 }
@@ -547,6 +578,78 @@ function renderPerson(){
   const pt=$('#ptype');if(pt)pt.onclick=e=>{const b=e.target.closest('.chip');if(b){pType=b.dataset.t;render()}};
 }
 
+/* ---------- Sagas e sequências (coleções do TMDB, conferidas no TurboTV) ---------- */
+let SAGA=null,sagaQ='';
+const sagaById=id=>(CAT?.sagas||[]).find(x=>x.id===+id);
+const sagaOfMovie=id=>(CAT?.sagas||[]).find(x=>x.parts.some(p=>p.id===+id));
+const localSagas=q=>q.length<2?[]:(CAT?.sagas||[]).filter(x=>norm(x.name).includes(q)||x.parts.some(p=>norm(p.title).includes(q)));
+const mergeSagas=(a,b)=>{const seen=new Set(a.map(x=>x.id));return a.concat(b.filter(x=>!seen.has(x.id)&&seen.add(x.id)))};
+function scard(x){
+  const img=x.backdrop_path?`<img src="${IMG}w780${esc(x.backdrop_path)}" alt="" loading="lazy" decoding="async">`:x.poster_path?`<img src="${IMG}w342${esc(x.poster_path)}" alt="" loading="lazy" style="object-position:center 20%">`:'';
+  const info=x.total?`<small>${x.avail} de ${x.total} filme${x.total>1?'s':''} no TurboTV</small><div class="sbar"><i style="width:${Math.round(100*x.avail/x.total)}%"></i></div>`:'<small>Ver todos os filmes</small>';
+  return `<button class="scard" data-saga="${x.id}" aria-label="Saga ${esc(x.name)}">${img}<div><b>${esc(x.name)}</b>${info}</div></button>`;
+}
+function sagaRow(title,sub,list,min=3){
+  if(list.length<min)return '';
+  return `<section class="row"><h2>${esc(title)}${sub?` <small>${esc(sub)}</small>`:''}</h2>
+    <button class="arrow l" aria-label="Anterior">${ICON.l}</button><div class="track">${list.map(scard).join('')}</div><button class="arrow r" aria-label="Próximo">${ICON.r}</button></section>`;
+}
+function renderSagas(){
+  const all=CAT.sagas||[],q=norm(sagaQ),list=q?localSagas(q):all;
+  const full=all.filter(x=>x.avail===x.total).length;
+  app.innerHTML=`<h1 class="page-title">Sagas e sequências</h1><p class="page-sub">Franquias com os filmes em ordem, do primeiro ao último. ${all.length} sagas com filmes no TurboTV${full?`, ${full} completas`:''}.</p>
+   <form class="sfind" id="sagaf"><input id="sagaq" type="search" placeholder="Procurar saga (ex.: Homem-Aranha)" value="${esc(sagaQ)}" enterkeyhint="search" aria-label="Procurar saga"></form>
+   <div class="chips" id="sagafl"><button class="chip" data-sf="" aria-pressed="${!SAGA_F}">Todas</button><button class="chip" data-sf="full" aria-pressed="${SAGA_F==='full'}">Completas no TurboTV</button></div>
+   <div id="sagalist"></div>`;
+  drawSagas();
+  const inp=$('#sagaq');inp.oninput=()=>{sagaQ=inp.value;drawSagas()};
+  $('#sagaf').onsubmit=e=>{e.preventDefault();inp.blur();drawSagas(true)};
+  $('#sagafl').onclick=e=>{const b=e.target.closest('.chip');if(b){SAGA_F=b.dataset.sf;renderSagas()}};
+}
+let SAGA_F='',sagaRemote=new Map();
+function drawSagas(go){
+  const box=$('#sagalist');if(!box)return;
+  const q=norm(sagaQ);let list=q?localSagas(q):(CAT.sagas||[]);
+  if(SAGA_F==='full')list=list.filter(x=>x.avail===x.total);
+  const extra=q&&sagaRemote.has(q)?sagaRemote.get(q).filter(x=>!list.some(y=>y.id===x.id)):[];
+  box.innerHTML=(list.length?`<div class="sgrid">${list.map(scard).join('')}</div>`:'')+
+    (extra.length?`<section class="row"><h2>Outras sagas <small>toque para conferir no TurboTV</small></h2></section><div class="sgrid">${extra.map(scard).join('')}</div>`:'')+
+    (!list.length&&!extra.length?`<div class="empty"><h3>Nenhuma saga encontrada</h3><p>${HASAPI&&q?'Procurando em todas as franquias…':'Tente outro nome.'}</p></div>`:'');
+  if(HASAPI&&q.length>=3&&!sagaRemote.has(q)){clearTimeout(drawSagas.t);drawSagas.t=setTimeout(async()=>{
+    try{const j=await api('collection?q='+encodeURIComponent(sagaQ.trim()));sagaRemote.set(q,j.sagas||[])}catch{sagaRemote.set(q,[])}
+    if(view==='sagas'&&norm(sagaQ)===q)drawSagas()},go?0:500)}
+}
+async function openSaga(id){
+  id=+id;const local=sagaById(id);
+  SAGA=local?{...local,live:false}:{id,loading:true};
+  view='saga';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view==='sagas'));
+  window.scrollTo({top:0});render();
+  if(!HASAPI)return;
+  try{
+    const j=await api('collection?id='+id);if(SAGA?.id!==id)return;
+    const parts=j.parts.map(p=>({...p,ok:p.soon?undefined:p.turbo}));
+    addItems(j.parts.filter(p=>p.turbo));
+    SAGA={...j.saga,parts,avail:j.avail,total:parts.filter(p=>!p.soon).length,live:true};
+  }catch{if(SAGA?.id===id)SAGA=SAGA.loading?{...SAGA,loading:false,error:true}:{...SAGA,live:true}}
+  if(view==='saga')render();
+}
+function renderSaga(){
+  const x=SAGA;if(!x){setView('sagas');return}
+  const parts=x.parts||[];let n=0;
+  app.innerHTML=`<section class="shead">${x.backdrop_path?`<div class="bg" style="background-image:url(&quot;${IMG}w1280${esc(x.backdrop_path)}&quot;)"></div>`:''}<div>
+     <button class="chip" data-view="sagas" style="margin-bottom:12px">${ICON.l} Todas as sagas</button>
+     <h1>${esc(x.name||'Saga')}</h1>
+     <p>${x.loading?'Carregando a saga…':x.error?'Não foi possível carregar agora.':`${x.avail} de ${x.total} filme${x.total>1?'s':''} no TurboTV${x.live?'':' · conferindo de novo…'}`}</p>
+     ${x.overview?`<p style="margin-top:8px">${esc(x.overview)}</p>`:''}</div></section>
+   ${parts.length?`<ol class="parts">${parts.map(p=>{
+      const num=p.soon?'':++n, y=(p.date||'').slice(0,4), cls=p.soon?'no':p.ok?'ok':'no';
+      const st=p.soon?'Em breve':p.ok?'No TurboTV':p.ok===false?'Não está no TurboTV':'Sem confirmação';
+      const img=p.poster_path?`<img src="${IMG}w185${esc(p.poster_path)}" alt="" loading="lazy">`:'<span class="noimg"></span>';
+      const inner=`<span class="num">${num}</span>${img}<div><b>${esc(p.title)}</b><small>${y||'sem data'}${p.vote_average?` · ★ ${p.vote_average.toFixed(1)}`:''}</small><br><span class="st">${st}</span></div>`;
+      return `<li>${p.ok&&BY.has('movie:'+p.id)?`<button class="part ok" data-k="movie:${p.id}">${inner}</button>`:`<div class="part ${cls}">${inner}</div>`}</li>`}).join('')}</ol>`
+    :x.loading?`<div class="grid">${Array.from({length:4},()=>'<div class="card sk"></div>').join('')}</div>`:''}`;
+}
+
 /* ---------- Instalar como app (ícone na tela inicial / menu Iniciar) ---------- */
 let deferredPrompt=null;
 const UA=navigator.userAgent;
@@ -623,6 +726,7 @@ function openDetail(k){
           <div><a href="https://www.themoviedb.org/${t}/${d.id}" target="_blank" rel="noopener">Ver ficha completa no TMDB</a></div>
         </div>
       </div>
+      <div id="sagabox">${t==='movie'&&sagaOfMovie(d.id)?sagaBtn(sagaOfMovie(d.id)):''}</div>
       <div id="cast"></div>
       ${sim.length?`<h3>Parecidos no TurboTV</h3><div class="sim">${sim.map(x=>card(x)).join('')}</div>`:''}
     </div>`;
@@ -633,11 +737,13 @@ function openDetail(k){
     const dur=t==='movie'?(x.runtime?`${Math.floor(x.runtime/60)}h ${x.runtime%60}min`:''):(x.seasons?`${x.seasons} temporada${x.seasons>1?'s':''}`:'');
     $('#dur').textContent=dur;
     if(x.trailer){const a=$('#trl');a.outerHTML=`<button class="btn sec" data-trailer="${esc(x.trailer)}">Trailer</button>`}
+    if(x.collection&&!$('#sagabox').innerHTML)$('#sagabox').innerHTML=sagaBtn(x.collection);
     if(x.directors.length)$('#dir').innerHTML=`${t==='movie'?'Direção':'Criação'}: ${x.directors.map(p=>`<button class="lnk" data-person="${p.id}" data-name="${esc(p.name)}"><b>${esc(p.name)}</b></button>`).join(', ')}`;
     if(x.cast.length)$('#cast').innerHTML=`<h3>Elenco <small class="kv">toque para ver outros trabalhos no TurboTV</small></h3><div class="track people" style="padding-left:0">${x.cast.map(p=>`<button class="person" data-person="${p.id}" data-name="${esc(p.name)}"><span class="av">${p.photo?`<img src="${IMG}w185${esc(p.photo)}" alt="" loading="lazy">`:esc(p.name[0])}</span><b>${esc(p.name)}</b><small>${esc(p.character||'')}</small></button>`).join('')}</div>`;
   }).catch(()=>{});
 }
 
+const sagaBtn=x=>`<button class="btn sec" data-saga="${x.id}" style="margin:4px 0 8px;height:auto;min-height:44px;padding:10px 16px;white-space:normal;text-align:left;display:block">Faz parte da saga <b style="color:var(--acc)">${esc(x.name)}</b>: ${x.total?`ver os ${x.total} filmes em ordem`:'ver todos em ordem'} ›</button>`;
 function closeModal(){const m=$('#modal');m.querySelector('iframe')?.remove();if(m.open)m.close()}
 function footer(){const f=document.createElement('footer');f.innerHTML=`Disponibilidade conferida no TurboTV todos os dias. Capas, sinopses e tendências: <b style="color:#01b4e4">TMDB</b>. O Cine Família Maia usa a API do TMDB, mas não é endossado nem certificado por ele.`;app.append(f)}
 let tt;function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
@@ -650,7 +756,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-surprise]')){surprise();return}
   if(e.target.closest('[data-install]')){install();return}
   if(e.target.closest('[data-snooze]')){snoozeInstall();return}
-  const c=e.target.closest('.card[data-k]');if(c){openDetail(c.dataset.k);return}
+  const sg=e.target.closest('[data-saga]');if(sg){closeModal();openSaga(sg.dataset.saga);return}
+  const c=e.target.closest('.card[data-k],.part[data-k]');if(c){openDetail(c.dataset.k);return}
   const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
   const a=e.target.closest('[data-add]');if(a){const it=BY.get(a.dataset.add);if(it){toggleList(it);a.innerHTML=listBtn(it);if(view==='list')render()}return}
   if(e.target.closest('[data-close]')){closeModal();return}
@@ -664,7 +771,7 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.t
 const hdr=$('#hdr');addEventListener('scroll',()=>hdr.classList.toggle('solid',scrollY>40),{passive:true});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-const sv=new URLSearchParams(location.search).get('v')||store.get(LS.view,'home');view=['home','movie','tv','list','explore'].includes(sv)?sv:'home';
+const sv=new URLSearchParams(location.search).get('v')||store.get(LS.view,'home');view=['home','movie','tv','list','explore','sagas'].includes(sv)?sv:'home';
 document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',b.dataset.view===view));
 app.innerHTML='<div class="hero sk"></div>';
 showInstall();

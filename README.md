@@ -20,6 +20,7 @@ No GitHub Pages o app continua funcionando, só que a busca fica limitada ao cat
 - **Ator, atriz ou diretor**: a busca mostra as pessoas. Ao tocar, aparece tudo o que ela fez e que existe no TurboTV. No detalhe de um título, o elenco e a direção também são clicáveis.
 - **Ano**: digite um ano (ex.: 2019) ou toque no ano de um título.
 - **Explorar**: filtre por tipo, ano de estreia, década, gênero, nota mínima, ordem e produções brasileiras. Tem também o "Surpreenda-me".
+- **Sagas**: franquias com os filmes em ordem (ex.: Homem-Aranha 1, 2, 3…), marcando o que está no TurboTV, o que falta e o que vem por aí. A lista é montada no catálogo diário; qualquer saga também pode ser buscada ao vivo (`api/collection`). Cada filme que faz parte de uma saga mostra o atalho "ver os filmes em ordem".
 
 ## Como funciona
 - `scripts/build-catalog.mjs` pega as tendências no TMDB e consulta cada título na API pública do TurboTV.

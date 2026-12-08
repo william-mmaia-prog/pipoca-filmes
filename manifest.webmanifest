@@ -51,6 +51,17 @@
       ]
     },
     {
+      "name": "Sagas e sequências",
+      "short_name": "Sagas",
+      "url": "./?v=sagas",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Minha lista",
       "short_name": "Lista",
       "url": "./?v=list",

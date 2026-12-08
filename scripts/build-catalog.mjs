@@ -106,6 +106,8 @@ async function main() {
   add('on_air', await pages('/tv/on_the_air', 2), 'tv');
   add('movie_popular', await pages('/movie/popular', 5), 'movie');
   add('tv_popular', await pages('/tv/popular', 5), 'tv');
+  // filmes mais votados de todos os tempos: quase todas as grandes sagas aparecem aqui
+  add('movie_classic', await pages('/discover/movie', 15, { sort_by: 'vote_count.desc', include_adult: 'false' }), 'movie');
   for (const t of ['movie', 'tv']) {
     const dk = t === 'movie' ? 'primary_release_date' : 'first_air_date';
     for (const g of GENRES[t]) {
@@ -134,11 +136,63 @@ async function main() {
   }
 
   const avail = k => checked[k]?.ok;
+  const sagas = await buildSagas(old, meta, checked, avail);
+
   const items = [...meta.entries()].filter(([k]) => avail(k)).map(([, v]) => v);
   const rows = Object.fromEntries(Object.entries(lists).map(([n, ks]) => [n, ks.filter(avail)]));
-  const out = { updated: new Date().toISOString(), count: items.length, rows, items, checked };
+  const out = { updated: new Date().toISOString(), count: items.length, rows, items, sagas: sagas.list, collOf: sagas.collOf, colls: sagas.colls, checked };
   await fs.mkdir('data', { recursive: true });
   await fs.writeFile(OUT, JSON.stringify(out));
   console.log(`Pronto: ${items.length} títulos disponíveis no TurboTV.`);
 }
+// Sagas e sequências (coleções do TMDB): descobre a saga de cada filme disponível,
+// busca todos os filmes dela e confere no TurboTV os que ainda não foram verificados.
+const SAGA_CHECKS = +process.env.SAGA_CHECKS || 700;
+const sagaName = n => String(n || '').replace(/^(Cole[cç][aã]o|Collection)\s*[-:–]?\s*/i, '').replace(/\s*[-:–]?\s*[(\[]?(Cole[cç][aã]o|Collection|Saga)[)\]]?\s*$/i, '').trim() || n;
+async function pool(list, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const j = i++; await fn(list[j]).catch(e => console.log('  aviso:', e.message)); } })); }
+async function buildSagas(old, meta, checked, avail) {
+  const collOf = old.collOf || {}, colls = old.colls || {};
+  const movies = [...meta.keys()].filter(k => k.startsWith('movie:') && avail(k)).map(k => +k.slice(6));
+  const unknownMovies = movies.filter(id => !(id in collOf));
+  console.log(`Sagas: descobrindo a saga de ${unknownMovies.length} filmes…`);
+  await pool(unknownMovies, 8, async id => { const d = await tmdb(`/movie/${id}`); collOf[id] = d.belongs_to_collection?.id || 0; });
+  const ids = [...new Set(movies.map(id => collOf[id]).filter(Boolean))];
+  const stale = ids.filter(id => !colls[id] || daysAgo(colls[id].at) > 7);
+  console.log(`Sagas: ${ids.length} sagas, atualizando ${stale.length}…`);
+  await pool(stale, 8, async id => {
+    const c = await tmdb(`/collection/${id}`);
+    colls[id] = { at: new Date().toISOString(), name: sagaName(c.name), overview: c.overview || '', poster_path: c.poster_path, backdrop_path: c.backdrop_path,
+      parts: (c.parts || []).map(p => ({ id: p.id, media_type: 'movie', title: p.title, original: p.original_title, poster_path: p.poster_path, backdrop_path: p.backdrop_path,
+        overview: p.overview, vote_average: p.vote_average, vote_count: p.vote_count, date: p.release_date, genre_ids: p.genre_ids, popularity: p.popularity })) };
+  });
+  const today = ymd(new Date());
+  const released = p => p.date && p.date <= today;
+  const due = [];
+  for (const id of ids) for (const p of colls[id]?.parts || []) {
+    const k = `movie:${p.id}`;
+    if (!meta.has(k)) meta.set(k, p);
+    const c = checked[k];
+    if (released(p) && (!c || daysAgo(c.at) > (c.ok ? RECHECK_YES : RECHECK_NO))) due.push(k);
+  }
+  const todo = [...new Set(due)].slice(0, SAGA_CHECKS);
+  console.log(`Sagas: conferindo ${todo.length} filmes no TurboTV…`);
+  for (const k of todo) {
+    const ok = await turbotv(meta.get(k));
+    if (ok !== null) checked[k] = { ok, at: new Date().toISOString() };
+    await sleep(GAP_MS);
+  }
+  const list = ids.map(id => {
+    const c = colls[id]; if (!c) return null;
+    const parts = c.parts.slice().sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
+      .map(p => ({ id: p.id, title: p.title, date: p.date || '', poster_path: p.poster_path, vote_average: p.vote_average,
+        ok: released(p) ? (checked[`movie:${p.id}`]?.ok ?? null) : undefined, soon: !released(p) || undefined }));
+    const rel = parts.filter(p => !p.soon), have = rel.filter(p => p.ok);
+    if (rel.length < 2 || !have.length) return null;
+    const pop = c.parts.filter(p => checked[`movie:${p.id}`]?.ok).reduce((s, p) => s + (p.popularity || 0), 0);
+    return { id: +id, name: c.name, overview: c.overview, poster_path: c.poster_path, backdrop_path: c.backdrop_path, parts, avail: have.length, total: rel.length, pop: Math.round(pop) };
+  }).filter(Boolean).sort((a, b) => b.pop - a.pop);
+  console.log(`Sagas: ${list.length} com filmes no TurboTV.`);
+  return { list, collOf, colls };
+}
+
 main().catch(e => { console.error(e.message || e); process.exit(1); });
