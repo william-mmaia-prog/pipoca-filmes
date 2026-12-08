@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cine Maia">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -197,12 +197,37 @@ footer{padding:30px var(--pad) 40px;color:var(--mute);font-size:13px;display:fle
 @media(max-width:380px){.filters{grid-template-columns:1fr}}
 .form .close{position:absolute;top:10px;right:10px;background:#ffffff14}
 .form{position:relative}
+
+/* Instalação */
+.pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:14px;white-space:nowrap}
+.pill svg.i{width:18px;height:18px}
+.ibar{position:fixed;left:10px;right:10px;bottom:calc(var(--sb) + 76px);z-index:29;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:16px;background:#0d1c31f5;border:1px solid #f2c35155;box-shadow:0 14px 40px #000c;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:up .35s ease-out}
+.ibar img{border-radius:11px;flex:none}
+.ibar div{flex:1;line-height:1.25}.ibar b{display:block;font-size:15px}.ibar small{color:var(--mute);font-size:13px}
+.ibar .btn{height:40px;padding:0 16px}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+dialog.sheet{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;height:fit-content!important;min-height:0;top:auto;max-height:90dvh;border-radius:22px 22px 0 0;overflow:visible;background:var(--bg2)}
+@media(min-width:761px){dialog.sheet{margin:auto;border-radius:22px}}
+.isheet{position:relative;padding:26px 22px calc(var(--sb) + 22px);display:grid;gap:18px}
+.isheet .close{position:absolute;top:12px;right:12px;background:#ffffff14}
+.ihead{display:flex;gap:14px;align-items:center;padding-right:40px}
+.ihead img{border-radius:16px;box-shadow:0 8px 24px #0008;flex:none}
+.ihead h2{margin:0 0 4px;font-size:22px;line-height:1.1}.ihead p{margin:0;color:var(--mute);font-size:14px}
+.isteps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.isteps li{display:flex;gap:12px;align-items:flex-start;background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.sn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+.kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:8px;background:#ffffff14;font-weight:600;white-space:nowrap;vertical-align:middle}
+.kbd svg.i{width:17px;height:17px}
+.btn.wide{width:100%;justify-content:center}
+.ipoint{position:fixed;left:50%;bottom:calc(var(--sb) + 4px);transform:translateX(-50%);font-size:34px;color:var(--acc);animation:bob 1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes bob{to{transform:translate(-50%,8px)}}
+@media(max-width:760px){.pill span{display:none}.pill{width:40px;padding:0;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header id="hdr">
-  <div class="logo"><img src="icons/icon.svg" alt="" width="34" height="34"><span>Cine <b>Família Maia</b></span></div>
+  <div class="logo"><img src="icons/icon-192.png" alt="" width="36" height="36"><span>Cine <b>Família Maia</b></span></div>
   <nav aria-label="Seções">
     <button data-view="home">Início</button>
     <button data-view="movie">Filmes</button>
@@ -215,11 +240,17 @@ footer{padding:30px var(--pad) 40px;color:var(--mute);font-size:13px;display:fle
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Título, ator, diretor ou ano" autocomplete="off" enterkeyhint="search" aria-label="Buscar filmes e séries">
   </form>
-  <button class="ibtn inst" id="inst" data-install hidden aria-label="Instalar app" title="Instalar app"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
+  <button class="pill" id="inst" data-install hidden aria-label="Instalar app"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg><span>Instalar app</span></button>
 </header>
 
 <main id="app" aria-live="polite"></main>
 
+<div class="ibar" id="ibar" hidden role="region" aria-label="Instalar o app">
+  <img src="icons/icon-192.png" alt="" width="44" height="44">
+  <div><b>Cine Família Maia</b><small>Instale e abra direto da tela inicial</small></div>
+  <button class="btn pri" data-install>Instalar</button>
+  <button class="ibtn" data-snooze aria-label="Agora não"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
 <div class="tabbar" role="navigation" aria-label="Seções">
   <button data-view="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Início</button>
   <button data-view="movie"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Filmes</button>
@@ -518,21 +549,52 @@ function renderPerson(){
 
 /* ---------- Instalar como app (ícone na tela inicial / menu Iniciar) ---------- */
 let deferredPrompt=null;
-const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function showInstall(){const b=$('#inst');if(b)b.hidden=!!standalone()}
+const UA=navigator.userAgent;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(UA);
+const isMobile=isIOS||isAndroid||matchMedia('(max-width:760px)').matches;
+const SHARE_SVG='<svg viewBox="0 0 24 24" class="i"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+const ADD_SVG='<svg viewBox="0 0 24 24" class="i"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+const DOTS_SVG='<svg viewBox="0 0 24 24" class="i" style="fill:currentColor;stroke:none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function showInstall(){
+  const inst=!standalone();
+  const b=$('#inst');if(b)b.hidden=!inst;
+  const bar=$('#ibar');if(!bar)return;
+  const snooze=+store.get('pp_inst_snooze',0);
+  bar.hidden=!(inst&&isMobile&&Date.now()>snooze);
+}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
-addEventListener('appinstalled',()=>{deferredPrompt=null;showInstall();toast('Cine Família Maia instalado! Procure o ícone no seu aparelho.')});
+addEventListener('appinstalled',()=>{deferredPrompt=null;store.set('pp_inst_snooze',Date.now()+3650*864e5);showInstall();closeModal();toast('Pronto! O Cine Família Maia está na sua tela inicial.')});
+function snoozeInstall(){store.set('pp_inst_snooze',Date.now()+7*864e5);showInstall()}
 async function install(){
-  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice.catch(()=>{});deferredPrompt=null;showInstall();return}
+  if(deferredPrompt){
+    deferredPrompt.prompt();const c=await deferredPrompt.userChoice.catch(()=>({}));deferredPrompt=null;
+    if(c.outcome==='dismissed')snoozeInstall();showInstall();return;
+  }
   const m=$('#modal');
-  m.innerHTML=`<div class="form"><button class="ibtn close" data-close aria-label="Fechar">${ICON.x}</button>
-    <h2>Instalar o Cine Família Maia</h2>
-    ${isIOS?`<p>No iPhone ou iPad, pelo Safari:</p><ol><li>Toque no botão <b>Compartilhar</b> (quadrado com seta para cima)</li><li>Role e toque em <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b>. O ícone do Cine Família Maia aparece na sua tela.</li></ol>`
-    :`<ol><li><b>Android (Chrome):</b> menu ⋮ › <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li><li><b>Windows (Chrome ou Edge):</b> ícone de instalar na barra de endereço, ou menu › <b>Aplicativos › Instalar este site como aplicativo</b></li></ol>`}
-    <p>O app abre em tela cheia, com ícone próprio, como um aplicativo normal.</p></div>`;
+  const step=(n,html)=>`<li><span class="sn">${n}</span><span>${html}</span></li>`;
+  const steps=isIOS?[
+      step(1,`Toque em <span class="kbd">${SHARE_SVG} Compartilhar</span> na barra do Safari${/CriOS|FxiOS/.test(UA)?' (no Chrome, fica ao lado do endereço)':''}`),
+      step(2,`Role a lista e toque em <span class="kbd">${ADD_SVG} Adicionar à Tela de Início</span>`),
+      step(3,`Toque em <b>Adicionar</b>, no canto de cima`)]
+    :isAndroid?[
+      step(1,`Toque no menu <span class="kbd">${DOTS_SVG}</span> do navegador, no canto de cima`),
+      step(2,`Escolha <span class="kbd">${ADD_SVG} Instalar app</span> ou <b>Adicionar à tela inicial</b>`),
+      step(3,`Confirme em <b>Instalar</b>`)]
+    :[step(1,`No Chrome ou Edge, clique no ícone de instalar <span class="kbd">${ADD_SVG}</span> no fim da barra de endereço`),
+      step(2,`Ou abra o menu <span class="kbd">${DOTS_SVG}</span> › <b>Aplicativos</b> › <b>Instalar este site como aplicativo</b>`),
+      step(3,`O app ganha ícone no menu Iniciar e na barra de tarefas`)];
+  m.classList.add('sheet');
+  m.innerHTML=`<div class="isheet">
+    <button class="ibtn close" data-close aria-label="Fechar">${ICON.x}</button>
+    <div class="ihead"><img src="icons/icon-192.png" alt="" width="72" height="72"><div><h2>Cine Família Maia</h2><p>Instale grátis e abra direto da tela inicial, em tela cheia, como um aplicativo.</p></div></div>
+    <ol class="isteps">${steps.join('')}</ol>
+    <button class="btn pri wide" data-close autofocus>Entendi</button>
+  </div>${isIOS&&!/CriOS|FxiOS/.test(UA)?'<div class="ipoint" aria-hidden="true">↓</div>':''}`;
   if(!m.open)m.showModal();
 }
+$('#modal').addEventListener('close',()=>$('#modal').classList.remove('sheet'));
 
 /* ---------- Detalhes ---------- */
 function openDetail(k){
@@ -587,6 +649,7 @@ document.addEventListener('click',async e=>{
   const yr=e.target.closest('[data-year]');if(yr){closeModal();EX={...EX,year:yr.dataset.year,decade:'',type:yr.dataset.type||EX.type};setView('explore');return}
   if(e.target.closest('[data-surprise]')){surprise();return}
   if(e.target.closest('[data-install]')){install();return}
+  if(e.target.closest('[data-snooze]')){snoozeInstall();return}
   const c=e.target.closest('.card[data-k]');if(c){openDetail(c.dataset.k);return}
   const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
   const a=e.target.closest('[data-add]');if(a){const it=BY.get(a.dataset.add);if(it){toggleList(it);a.innerHTML=listBtn(it);if(view==='list')render()}return}
