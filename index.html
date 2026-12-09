@@ -37,7 +37,14 @@ img{display:block}
 header{position:fixed;inset:0 0 auto;z-index:30;padding:calc(var(--st) + 10px) var(--pad) 10px;display:flex;align-items:center;gap:20px;transition:background .25s;background:linear-gradient(#000c,#0000)}
 header.solid{background:#061224ee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.logo img{border-radius:8px;flex:none}
+.logo img{border-radius:9px;flex:none;transition:transform .2s}
+button.logo{padding:0;color:inherit}button.logo:hover img,button.logo:focus-visible img{transform:scale(1.08)}
+dialog.logoview{margin:auto;inset:0;width:min(560px,94vw);height:fit-content!important;max-height:94dvh;background:transparent;box-shadow:none;overflow:visible}
+.lv{position:relative;display:grid;gap:14px;justify-items:center;text-align:center;padding:8px}
+.lv img{width:min(520px,88vw,72dvh);height:auto;border-radius:22px;box-shadow:0 20px 60px #000c}
+.lv h2{margin:0;font-size:24px}.lv p{margin:0;color:#ffffffcc;line-height:1.5;max-width:460px}
+.lv .close{position:absolute;top:-6px;right:-6px;background:#000a}
+.lv .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .logo b{color:var(--acc);font-weight:800}
 @media(max-width:1100px){.logo span{display:none}}
 nav{display:flex;gap:4px}
@@ -55,7 +62,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* Mobile bottom nav */
 .tabbar{display:none}
 @media(max-width:760px){
-  .logo span{display:none}
+  .logo span{display:none}.logo img{width:46px;height:46px}
   nav,.sp{display:none}
   .search{width:auto;flex:1}
   .btn{padding:0 16px}
@@ -254,7 +261,7 @@ dialog.sheet{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;height:fi
 </head>
 <body>
 <header id="hdr">
-  <div class="logo"><img src="icons/icon-192.png" alt="" width="36" height="36"><span>Cine <b>Família Maia</b></span></div>
+  <button class="logo" id="logo" aria-label="Ver o logo do Cine Família Maia"><img src="icons/logo.png" alt="" width="42" height="42"><span>Cine <b>Família Maia</b></span></button>
   <nav aria-label="Seções">
     <button data-view="home">Início</button>
     <button data-view="movie">Filmes</button>
@@ -274,7 +281,7 @@ dialog.sheet{margin:auto auto 0;width:min(520px,100vw);max-width:100vw;height:fi
 <main id="app" aria-live="polite"></main>
 
 <div class="ibar" id="ibar" hidden role="region" aria-label="Instalar o app">
-  <img src="icons/icon-192.png" alt="" width="44" height="44">
+  <img src="icons/logo.png" alt="" width="44" height="44">
   <div><b>Cine Família Maia</b><small>Instale e abra direto da tela inicial</small></div>
   <button class="btn pri" data-install>Instalar</button>
   <button class="ibtn" data-snooze aria-label="Agora não"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -691,13 +698,23 @@ async function install(){
   m.classList.add('sheet');
   m.innerHTML=`<div class="isheet">
     <button class="ibtn close" data-close aria-label="Fechar">${ICON.x}</button>
-    <div class="ihead"><img src="icons/icon-192.png" alt="" width="72" height="72"><div><h2>Cine Família Maia</h2><p>Instale grátis e abra direto da tela inicial, em tela cheia, como um aplicativo.</p></div></div>
+    <div class="ihead"><img src="icons/logo.png" alt="" width="72" height="72"><div><h2>Cine Família Maia</h2><p>Instale grátis e abra direto da tela inicial, em tela cheia, como um aplicativo.</p></div></div>
     <ol class="isteps">${steps.join('')}</ol>
     <button class="btn pri wide" data-close autofocus>Entendi</button>
   </div>${isIOS&&!/CriOS|FxiOS/.test(UA)?'<div class="ipoint" aria-hidden="true">↓</div>':''}`;
   if(!m.open)m.showModal();
 }
-$('#modal').addEventListener('close',()=>$('#modal').classList.remove('sheet'));
+$('#modal').addEventListener('close',()=>$('#modal').classList.remove('sheet','logoview'));
+function openLogo(){
+  const m=$('#modal');m.classList.add('logoview');
+  const n=(CAT?.count||0).toLocaleString('pt-BR'), sg=(CAT?.sagas||[]).length;
+  m.innerHTML=`<div class="lv"><button class="ibtn close" data-close aria-label="Fechar">${ICON.x}</button>
+    <img src="icons/logo.png" alt="Logo do Cine Família Maia: a família no sofá assistindo a um filme com pipoca">
+    <h2>Cine Família Maia</h2>
+    <p>Filmes e séries do TurboTV para a família: o que está em alta, busca por título, ator ou ano, e sagas em ordem.${CAT?` Hoje são ${n} títulos em destaque${sg?` e ${sg} sagas`:''}.`:''}</p>
+    <div class="btns">${standalone()?'':`<button class="btn pri" data-install>Instalar app</button>`}<button class="btn sec" data-close>Fechar</button></div></div>`;
+  if(!m.open)m.showModal();
+}
 
 /* ---------- Detalhes ---------- */
 function openDetail(k){
@@ -753,6 +770,7 @@ document.addEventListener('click',async e=>{
   const v=e.target.closest('[data-view]');if(v){closeModal();setView(v.dataset.view);return}
   const pe=e.target.closest('[data-person]');if(pe){closeModal();openPerson(+pe.dataset.person,pe.dataset.name||'');return}
   const yr=e.target.closest('[data-year]');if(yr){closeModal();EX={...EX,year:yr.dataset.year,decade:'',type:yr.dataset.type||EX.type};setView('explore');return}
+  if(e.target.closest('#logo')){openLogo();return}
   if(e.target.closest('[data-surprise]')){surprise();return}
   if(e.target.closest('[data-install]')){install();return}
   if(e.target.closest('[data-snooze]')){snoozeInstall();return}
