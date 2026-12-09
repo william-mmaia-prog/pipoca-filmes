@@ -731,7 +731,7 @@ function openDetail(k){
       <div class="btns">
         <button class="btn pri" data-catalog="${esc(titleOf(d))}">${ICON.play} Assistir no TurboTV</button>
         <button class="btn sec" data-add="${esc(k)}">${listBtn(d)}</button>
-        <a class="btn sec" id="trl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(titleOf(d)+' trailer '+y)}" target="_blank" rel="noopener">Trailer</a>
+        <a class="btn sec" id="trl" href="https://www.youtube.com/results?search_query=${encodeURIComponent(titleOf(d)+' trailer dublado '+y)}" target="_blank" rel="noopener">Trailer</a>
       </div>
       <div class="mcols">
         <div><p>${esc(d.overview||'Sinopse não disponível em português.')}</p></div>
@@ -753,7 +753,11 @@ function openDetail(k){
     if(!m.open||!m.querySelector('#cast'))return;
     const dur=t==='movie'?(x.runtime?`${Math.floor(x.runtime/60)}h ${x.runtime%60}min`:''):(x.seasons?`${x.seasons} temporada${x.seasons>1?'s':''}`:'');
     $('#dur').textContent=dur;
-    if(x.trailer){const a=$('#trl');a.outerHTML=`<button class="btn sec" data-trailer="${esc(x.trailer)}">Trailer</button>`}
+    const ytq=q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(titleOf(d)+' '+q+' '+y)}`;
+    if(x.trailer){const lbl={dub:'Trailer dublado',leg:'Trailer legendado',en:'Trailer em inglês'}[x.trailerLang]||'Trailer (original)';
+      $('#trl').outerHTML=`<button class="btn sec" data-trailer="${esc(x.trailer)}" data-tl="${esc(x.trailerLang||'')}">${lbl}</button>`+
+        (x.trailerLang==='dub'?'':`<a class="btn sec" href="${ytq(x.trailerLang==='leg'?'trailer dublado':'trailer dublado legendado')}" target="_blank" rel="noopener">${x.trailerLang==='leg'?'Procurar dublado':'Procurar em português'}</a>`)}
+    else{const a=$('#trl');a.href=ytq('trailer dublado');a.textContent='Procurar trailer em português'}
     if(x.collection&&!$('#sagabox').innerHTML)$('#sagabox').innerHTML=sagaBtn(x.collection);
     if(x.directors.length)$('#dir').innerHTML=`${t==='movie'?'Direção':'Criação'}: ${x.directors.map(p=>`<button class="lnk" data-person="${p.id}" data-name="${esc(p.name)}"><b>${esc(p.name)}</b></button>`).join(', ')}`;
     if(x.cast.length)$('#cast').innerHTML=`<h3>Elenco <small class="kv">toque para ver outros trabalhos no TurboTV</small></h3><div class="track people" style="padding-left:0">${x.cast.map(p=>`<button class="person" data-person="${p.id}" data-name="${esc(p.name)}"><span class="av">${p.photo?`<img src="${IMG}w185${esc(p.photo)}" alt="" loading="lazy">`:esc(p.name[0])}</span><b>${esc(p.name)}</b><small>${esc(p.character||'')}</small></button>`).join('')}</div>`;
@@ -779,7 +783,7 @@ document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
   const a=e.target.closest('[data-add]');if(a){const it=BY.get(a.dataset.add);if(it){toggleList(it);a.innerHTML=listBtn(it);if(view==='list')render()}return}
   if(e.target.closest('[data-close]')){closeModal();return}
-  const tr=e.target.closest('[data-trailer]');if(tr){const mh=$('#modal .mh');mh.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.dataset.trailer)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`);$('#modal').scrollTo({top:0,behavior:'smooth'});return}
+  const tr=e.target.closest('[data-trailer]');if(tr){const mh=$('#modal .mh');mh.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.dataset.trailer)}?autoplay=1&rel=0&hl=pt-BR${(tr.dataset.tl==='en'||tr.dataset.tl==='orig')?'&cc_load_policy=1&cc_lang_pref=pt':''}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`);$('#modal').scrollTo({top:0,behavior:'smooth'});return}
   const cat=e.target.closest('[data-catalog]');if(cat){try{await navigator.clipboard.writeText(cat.dataset.catalog);toast('Título copiado. Cole na busca do TurboTV.')}catch{}window.open(CATALOG_URL,'_blank','noopener');return}
 });
 $('#modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
